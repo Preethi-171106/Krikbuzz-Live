@@ -129,8 +129,13 @@ function MatchCentreDashboard() {
   );
 }
 
+function normalizePath(path) {
+  if (!path || path === '/') return '/';
+  return path.replace(/\/+$/, '') || '/';
+}
+
 function AppContent() {
-  const [pathname, setPathname] = useState(() => window.location.pathname || '/');
+  const [pathname, setPathname] = useState(() => normalizePath(window.location.pathname));
   const { isAuthenticated } = useAuth();
   const [healthOk, setHealthOk] = useState(false);
 
@@ -141,16 +146,17 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const onPopState = () => setPathname(window.location.pathname || '/');
+    const onPopState = () => setPathname(normalizePath(window.location.pathname));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   const navigate = useCallback((nextPath) => {
-    if (window.location.pathname !== nextPath) {
-      window.history.pushState({}, '', nextPath);
+    const normalized = normalizePath(nextPath);
+    if (normalizePath(window.location.pathname) !== normalized) {
+      window.history.pushState({}, '', normalized);
     }
-    setPathname(nextPath);
+    setPathname(normalized);
   }, []);
 
   useEffect(() => {
